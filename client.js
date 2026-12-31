@@ -147,11 +147,19 @@
     const ps=s.players.map((p,i)=>{const prev=a.s.players[i],next=b.s.players[i];if(i===myIndex&&s.phase==='play'){const d=E.clamp((now-latest.t)/1000,0,.04);return {...p,x:E.clamp(p.x+p.vx*d,E.L+E.HW,E.R-E.HW),y:E.clamp(p.y+p.vy*d,E.T+E.HH,E.B-E.HH)};}
       if(!prev||!next||a.s.map!==b.s.map||prev.g!==next.g)return p;return {...p,x:prev.x+(next.x-prev.x)*f,y:prev.y+(next.y-prev.y)*f};});
     return {s,players:ps};}
+  function paint(canvas,c,s,options){
+    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const scale=Math.min(w/E.W,h/E.H),x=(w-E.W*scale)/2,y=(h-E.H*scale)/2;
+    c.setTransform(1,0,0,1,0,0);c.fillStyle='#101820';c.fillRect(0,0,w,h);
+    c.setTransform(scale,0,0,scale,x,y);R.draw(c,s,options);
+  }
   function frame(ms){if(!lastFrame)lastFrame=ms;const dt=Math.min(.05,(ms-lastFrame)/1000);lastFrame=ms;clock+=dt;
-    if(screen==='front'){previewAcc+=dt;while(previewAcc>=E.STEP){E.step(preview);previewAcc-=E.STEP;}if(preview.phase==='end')preview=demo();R.draw(pc,preview,{preview:true,clock});}
+    if(screen==='front'){previewAcc+=dt;while(previewAcc>=E.STEP){E.step(preview);previewAcc-=E.STEP;}if(preview.phase==='end')preview=demo();paint($('preview'),pc,preview,{preview:true,clock});}
     if(screen==='match'){
-      if(local){if(!paused&&local.phase!=='end'){acc+=dt;while(acc>=E.STEP&&local.phase!=='end'){E.step(local,{0:{dir:direction(),jump:localJump,flip:localFlip}});localJump=false;localFlip=false;acc-=E.STEP;}observe(local);}R.draw(gc,local,{clock,myId:0});}
-      else{const view=remoteView(ms);if(view)R.draw(gc,view.s,{clock,players:view.players,myId:room?.members.find(m=>m.id===session?.uid)?.slot});}
+      if(local){if(!paused&&local.phase!=='end'){acc+=dt;while(acc>=E.STEP&&local.phase!=='end'){E.step(local,{0:{dir:direction(),jump:localJump,flip:localFlip}});localJump=false;localFlip=false;acc-=E.STEP;}observe(local);}paint(gameCanvas,gc,local,{clock,myId:0});}
+      else{const view=remoteView(ms);if(view)paint(gameCanvas,gc,view.s,{clock,players:view.players,myId:room?.members.find(m=>m.id===session?.uid)?.slot});}
     }
     requestAnimationFrame(frame);
   }

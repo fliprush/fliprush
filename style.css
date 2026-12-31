@@ -47,3 +47,11 @@ body{background:radial-gradient(ellipse at 12% 0%,#273b40,transparent 45%),#1017
 .panel,.store-dialog{background:linear-gradient(145deg,#26383d,#19262b);border-color:#415458}
 .preview canvas,.arena canvas,.map-card canvas{aspect-ratio:1840/820}
 .match.expanded .arena canvas,.match:fullscreen .arena canvas{aspect-ratio:auto}
+.arena canvas{image-rendering:auto}
+@media(pointer:coarse){
+  .arena .touch-controls{left:max(3%,env(safe-area-inset-left));right:max(3%,env(safe-area-inset-right));bottom:max(4%,env(safe-area-inset-bottom))}
+  .arena .touch-group{gap:18px}
+  .arena .touch-group button{width:clamp(62px,16vw,88px);height:clamp(62px,16vw,88px);min-width:0;padding:5px;border-radius:50%;font-size:clamp(22px,5vw,32px);background:#172a36:transparent;background:rgba(23,42,54,.42);border:2px solid rgba(210,230,226,.48);color:#f1f7f5;box-shadow:inset 0 1px 3px #ffffff33;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .arena .touch-group button small{font-size:10px}
+  .arena .touch-group button.active{background:rgba(65,125,112,.75);border-color:#a2d4c6}
+}

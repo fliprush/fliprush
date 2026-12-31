@@ -14,7 +14,7 @@ function broadcast(r){const msg='data: '+JSON.stringify(publicRoom(r))+'\n\n';fo
 function add(r,name,gear){const m={id:token(),uid:token().slice(0,10),name:nameOf(name),gear:E.cleanGear(gear),streams:new Set(),input:{dir:0,jump:0,flip:0,seq:-1},usedJump:0,usedFlip:0,lastSeen:Date.now(),slot:-1};r.members.push(m);return m;}
 const mapOf=n=>E.clamp(Math.floor(Number(n)||0),0,E.maps.length-1);
 function find(id){for(const r of rooms.values()){const m=r.members.find(x=>x.id===id);if(m)return [r,m];}return [];}
-function remove(r,m){r.members=r.members.filter(x=>x!==m);for(const stream of m.streams)stream.end();m.streams.clear();if(r.game&&m.slot>=0&&r.game.players[m.slot])r.game.players[m.slot].bot=true;if(r.host===m.id)r.host=r.members[0]?.id||'';if(!r.members.length)rooms.delete(r.code);else broadcast(r);}
+function remove(r,m){r.members=r.members.filter(x=>x!==m);for(const stream of m.streams)stream.end();m.streams.clear();if(r.game&&r.game.phase!=='end'){r.game.phase='end';r.game.event++;r.game.eventText='A player left the match';r.game.eventTime=1.8;r.endSent=false;}if(r.host===m.id)r.host=r.members[0]?.id||'';if(!r.members.length)rooms.delete(r.code);else broadcast(r);}
 const staticFiles={'/':'index.html','/index.html':'index.html','/style.css':'style.css','/engine.js':'engine.js','/renderer.js':'renderer.js','/client.js':'client.js'};
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');
@@ -28,8 +28,8 @@ const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'h
   const [r,m]=find(b.id);if(!m){send(res,404,{error:'Room session expired. Join again.'});return;}m.lastSeen=Date.now();
   if(action==='input'){if(Number.isSafeInteger(b.seq)&&b.seq>m.input.seq){m.input={dir:Math.max(-1,Math.min(1,Number(b.dir)||0)),jump:Number(b.jump)||0,flip:Number(b.flip)||0,seq:b.seq};}send(res,200,{ok:true});return;}
   if(action==='leave'){remove(r,m);send(res,200,{ok:true});return;}
-  if(action==='start'&&r.host===m.id&&!r.game){if(r.members.length<2&&!r.fill){send(res,400,{error:'Invite another player or enable bots.'});return;}
-    const roster=r.members.map((x,i)=>{x.slot=i;x.usedJump=x.input.jump;x.usedFlip=x.input.flip;return {name:x.name,bot:false,gear:x.gear};});if(r.fill)while(roster.length<4)roster.push({name:'Bot '+(roster.length+1),bot:true,gear:{hat:['cap','beanie','crown'][roster.length%3],shirt:['tee','stripe','aurora'][roster.length%3],glasses:'shades'}});r.game=E.create(roster,r.seconds,r.startMap);r.endSent=false;broadcast(r);send(res,200,{ok:true});return;}
+  if(action==='start'&&r.host===m.id&&!r.game){if(r.members.length<2){send(res,400,{error:'Invite at least one friend to start.'});return;}
+    const roster=r.members.map((x,i)=>{x.slot=i;x.usedJump=x.input.jump;x.usedFlip=x.input.flip;return {name:x.name,bot:false,gear:x.gear};});r.game=E.create(roster,r.seconds,r.startMap);r.endSent=false;broadcast(r);send(res,200,{ok:true});return;}
   if(action==='settings'&&r.host===m.id&&!r.game){if([60,120,180].includes(Number(b.seconds)))r.seconds=Number(b.seconds);if(b.startMap!==undefined)r.startMap=mapOf(b.startMap);r.fill=b.fill!==false;broadcast(r);send(res,200,{ok:true});return;}
   if(action==='gear'&&!r.game){m.gear=E.cleanGear(b.gear);broadcast(r);send(res,200,{ok:true});return;}
   if(action==='lobby'&&r.host===m.id&&r.game&&r.game.phase==='end'){r.game=null;for(const x of r.members)x.slot=-1;broadcast(r);send(res,200,{ok:true});return;}

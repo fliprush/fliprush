@@ -1,7 +1,7 @@
 /* Shared simulation and catalog for FlipRush. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FlipEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const W=1600,H=760,L=22,R=1578,T=90,B=734,HW=13,HH=19,STEP=1/60,SHIFT=1.65;
+  const W=1840,H=820,L=22,R=1818,T=90,B=794,HW=13,HH=19,STEP=1/60,SHIFT=1.65;
   const maps=[
     {name:'Neon Harbor',detail:'Neon docks with a high central route.',theme:'Harbor',platforms:[[85,450,230,20],[382,368,170,20],[570,480,160,20],[800,404,230,20],[108,238,185,18],[392,185,180,18],[672,250,190,18],[906,200,125,18]]},
     {name:'Prism Relay',detail:'Symmetric platforms and a central climb.',theme:'Prism',platforms:[[75,470,170,20],[320,475,155,20],[640,475,155,20],[875,470,170,20],[180,315,210,18],[470,265,180,18],[730,315,210,18],[405,145,110,16],[605,145,110,16]]},
@@ -16,6 +16,11 @@
   maps[3].platforms=[[55,490,285,20],[380,415,125,18],[550,340,125,18],[720,415,125,18],[885,490,180,20],[125,220,135,18],[405,170,115,18],[790,220,220,18]];
   maps[4].platforms=[[65,510,250,20],[365,510,170,20],[595,510,170,20],[830,510,225,20],[160,305,225,18],[465,245,200,18],[755,305,245,18],[490,145,135,16]];
   maps[5].platforms=[[65,485,140,20],[240,415,135,20],[410,345,140,20],[585,275,140,20],[760,345,140,20],[935,415,140,20],[95,195,205,18],[810,165,235,18]];
+  maps.splice(0,maps.length,
+    {name:'Frost Summit',detail:'Icy ledges beneath snowy peaks.',theme:'Snow',platforms:[[55,455,235,22],[330,360,185,20],[560,460,210,22],[810,340,235,20],[100,205,180,18],[440,160,190,18],[700,220,165,18],[930,155,135,18]]},
+    {name:'Dune Valley',detail:'Long sandstone ridges and an oasis route.',theme:'Desert',platforms:[[45,490,310,24],[385,405,155,20],[570,320,145,20],[750,405,160,20],[940,490,145,24],[125,225,180,18],[475,165,155,18],[825,230,230,18]]},
+    {name:'Emerald Wilds',detail:'Branching canopy paths above a forest floor.',theme:'Forest',platforms:[[55,370,175,22],[265,465,165,22],[470,380,190,20],[700,485,185,22],[920,360,155,20],[160,205,165,18],[400,180,145,18],[650,235,190,18],[905,155,150,18]]}
+  );
   for(const m of maps)for(const p of m.platforms){p[0]=Math.round(p[0]*W/1120);p[2]=Math.round(p[2]*W/1120);p[1]=Math.round(T+(p[1]-T)*(B-T)/(594-T));}
   const colors=['#66f2d0','#ffcb70','#b2a1ff','#ff8fb5'];
   const items=[

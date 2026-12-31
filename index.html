@@ -16,7 +16,7 @@
 <main>
 <section id="introPage" class="intro-page">
   <div class="intro-hero">
-    <div class="intro-copy"><div class="eyebrow">✦ FLIPRUSH ARCADE</div><h1>Gravity is yours.</h1><p>Jump across giant arenas, collect power-ups and chase your friends through six worlds.</p>
+    <div class="intro-copy"><div class="eyebrow">FLIPRUSH ARCADE</div><h1>Gravity is yours.</h1><p>Explore three wild landscapes, flip gravity and chase your friends.</p><p class="creator-credit">Created by mohammed_afeef.p</p>
       <div class="intro-buttons"><button id="introSolo" class="primary">▶ Single play</button><button id="introRooms" class="secondary">👥 Rooms</button><button id="introStore" class="secondary">★ Store</button></div>
     </div>
     <div class="intro-art"><canvas id="introAvatar" width="420" height="380" aria-label="FlipRush character preview"></canvas></div>
@@ -28,8 +28,8 @@
     <div class="eyebrow"><span class="spark">✦</span> GRAVITY TAG <span class="sep">/</span> 2D ARCADE</div>
     <h1>Flip the chase.</h1>
     <p class="intro">Run the walls, flip gravity and tag your rivals. A fast little arena for up to four players.</p>
-    <div class="preview"><canvas id="preview" width="1600" height="760" aria-label="Animated preview of the FlipRush arena"></canvas><div class="preview-label"><span class="live-dot"></span> ARENA PREVIEW</div></div>
-    <div class="features"><span><b>↕</b> Gravity flip</span><span><b>◈</b> 6 arenas</span><span><b>●</b> 2–4 players</span><span><b>✦</b> Power pickups</span></div>
+    <div class="preview"><canvas id="preview" width="1840" height="820" aria-label="Animated preview of the FlipRush arena"></canvas><div class="preview-label"><span class="live-dot"></span> ARENA PREVIEW</div></div>
+    <div class="features"><span><b>↕</b> Gravity flip</span><span><b>◈</b> 3 arenas</span><span><b>●</b> 2–4 players</span><span><b>✦</b> Power pickups</span></div>
     <div class="power-guide"><div><span class="power-symbol shield">⬡</span><p><b>Shield</b><small>Blocks one tag for up to 8 seconds.</small></p></div><div><span class="power-symbol boost">ϟ</span><p><b>Speed boost</b><small>Run faster for 4 seconds.</small></p></div></div>
   </div>
   <div class="panel" id="setup">
@@ -44,7 +44,7 @@
     <div id="onlinePanel" class="panel-body" hidden>
       <label for="playerName">Your name</label><input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Player name">
       <div class="switcher"><button id="createTab" aria-pressed="true">Create room</button><button id="joinTab" aria-pressed="false">Join room</button></div>
-      <div id="createPanel"><label for="roomTime">Round length</label><select id="roomTime"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select><label class="check"><input id="fillBots" type="checkbox" checked> Fill empty spots with bots</label><button class="primary" id="createRoom">Create room <span>→</span></button></div>
+      <div id="createPanel"><label for="roomTime">Round length</label><select id="roomTime"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select><button class="primary" id="createRoom">Create room <span>→</span></button></div>
       <div id="joinPanel" hidden><label for="roomCode">Room code</label><input id="roomCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5-character code"><button class="primary" id="joinRoom">Join room <span>→</span></button></div>
       <p class="fine" id="roomHelp">Share a room code with friends on the same game server.</p>
     </div>
@@ -65,7 +65,7 @@
 </section>
 <section id="match" class="match" hidden>
   <div class="match-top"><div><div class="eyebrow" id="matchMode">LOCAL MATCH</div><h2 id="mapName">Neon Harbor</h2></div><div class="match-actions"><button id="fullScreen" class="secondary">Full screen</button><button id="pauseGame" class="secondary">Pause</button><button id="exitGame" class="secondary">Leave</button></div></div>
-  <div class="arena" id="arena"><canvas id="game" width="1600" height="760" aria-label="FlipRush game arena"></canvas>
+  <div class="arena" id="arena"><canvas id="game" width="1840" height="820" aria-label="FlipRush game arena"></canvas>
     <div class="match-overlay" id="matchOverlay" hidden><div class="result-card"><div class="eyebrow" id="resultLabel">ROUND COMPLETE</div><h2 id="resultTitle">Results</h2><div id="resultHighlight" class="result-highlight"></div><div id="resultList"></div><p id="rewardLine" class="reward-line"></p><button id="resultAction" class="primary">Continue</button><button id="resultHome" class="secondary result-home">⌂ Home screen</button><p id="resultNote" class="fine"></p></div></div>
   </div>
   <div class="control-bar" id="controlBar"><div class="touch-controls" id="touchControls"><div class="touch-group"><button data-control="left" aria-label="Move left">◀</button><button data-control="right" aria-label="Move right">▶</button></div><div class="touch-group"><button data-control="jump" aria-label="Jump">↑ <small>JUMP</small></button><button data-control="flip" aria-label="Flip gravity">↕ <small>FLIP</small></button></div></div>

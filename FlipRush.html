@@ -32,6 +32,29 @@
 .match:fullscreen .arena{width:min(100%,calc((100dvh - 135px)*1600/760))}
 @media(max-width:680px){.intro-hero{grid-template-columns:1fr;gap:0;border-radius:20px}.intro-art{grid-row:1;max-height:210px}.intro-art canvas{max-height:210px;width:auto}.intro-copy h1{font-size:clamp(42px,12vw,70px)}.intro-buttons{margin-top:12px}.intro-buttons .primary,.intro-buttons .secondary{font-size:14px;padding:10px 12px}.result-home{margin-top:5px;padding:6px}}
 .store-card[data-tier=legendary]{border-color:#a98a50;background:linear-gradient(145deg,#3c342f,#171f32)}.store-card[data-tier=rare]{border-color:#7166a5;background:linear-gradient(145deg,#302b50,#172239)}.store-card canvas{box-shadow:inset 0 0 24px #8bb9ff22}
+.arena{position:relative}
+.arena .touch-controls{position:absolute;left:2%;right:2%;bottom:max(3%,env(safe-area-inset-bottom));z-index:4;pointer-events:none}
+.arena .touch-group{pointer-events:auto}
+.arena .touch-group button{background:#182b38b8;border-color:#a6bdc277;backdrop-filter:blur(6px);box-shadow:none}
+.arena .touch-group button.active{background:#417e74df}
+.match.expanded{position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;padding:0;background:#101820;overflow:hidden}
+.match.expanded .arena,.match:fullscreen .arena{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none}
+.match.expanded .arena canvas,.match:fullscreen .arena canvas{width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain}
+.match.expanded .match-top,.match:fullscreen .match-top{position:absolute;top:8px;left:12px;right:12px;z-index:5;margin:0;pointer-events:none}
+.match.expanded .match-top>div,.match:fullscreen .match-top>div{pointer-events:auto;background:#14212acc;border-radius:10px;padding:5px 9px}
+.match.expanded .match-top h2,.match:fullscreen .match-top h2{font-size:17px}
+.match.expanded .match-tip,.match.expanded .rotate-tip,.match.expanded .control-bar,.match:fullscreen .control-bar{display:none}
+.match.expanded .match-overlay{position:absolute;inset:0}
+.lobby-settings label:has(#lobbyFill){display:none}
+:root{--mint:#9ac9c0;--gold:#d7b681;--bg:#10171b;--panel:#19252b;--line:#394b50;--text:#eef2ed;--muted:#a2b1b1}
+body{background:radial-gradient(ellipse at 12% 0%,#273b40,transparent 45%),#10171b}
+.intro-hero{background:radial-gradient(ellipse at 78% 40%,#576d68 0%,#2b4247 34%,#18292f 75%);border-color:#53645e}
+.intro-copy h1{color:#f0eadb}.intro-copy .eyebrow,.creator-credit{color:#d7b681}
+.creator-credit{font-size:13px!important;letter-spacing:.04em;font-weight:700}
+.primary,.brand-icon{background:linear-gradient(180deg,#b5d6c9,#80b3a5);color:#172d2b;box-shadow:0 3px 0 #507d70}
+.panel,.store-dialog{background:linear-gradient(145deg,#26383d,#19262b);border-color:#415458}
+.preview canvas,.arena canvas,.map-card canvas{aspect-ratio:1840/820}
+.match.expanded .arena canvas,.match:fullscreen .arena canvas{aspect-ratio:auto}
 
 </style>
 </head>
@@ -44,7 +67,7 @@
 <main>
 <section id="introPage" class="intro-page">
   <div class="intro-hero">
-    <div class="intro-copy"><div class="eyebrow">✦ FLIPRUSH ARCADE</div><h1>Gravity is yours.</h1><p>Jump across giant arenas, collect power-ups and chase your friends through six worlds.</p>
+    <div class="intro-copy"><div class="eyebrow">FLIPRUSH ARCADE</div><h1>Gravity is yours.</h1><p>Explore three wild landscapes, flip gravity and chase your friends.</p><p class="creator-credit">Created by mohammed_afeef.p</p>
       <div class="intro-buttons"><button id="introSolo" class="primary">▶ Single play</button><button id="introRooms" class="secondary">👥 Rooms</button><button id="introStore" class="secondary">★ Store</button></div>
     </div>
     <div class="intro-art"><canvas id="introAvatar" width="420" height="380" aria-label="FlipRush character preview"></canvas></div>
@@ -56,8 +79,8 @@
     <div class="eyebrow"><span class="spark">✦</span> GRAVITY TAG <span class="sep">/</span> 2D ARCADE</div>
     <h1>Flip the chase.</h1>
     <p class="intro">Run the walls, flip gravity and tag your rivals. A fast little arena for up to four players.</p>
-    <div class="preview"><canvas id="preview" width="1600" height="760" aria-label="Animated preview of the FlipRush arena"></canvas><div class="preview-label"><span class="live-dot"></span> ARENA PREVIEW</div></div>
-    <div class="features"><span><b>↕</b> Gravity flip</span><span><b>◈</b> 6 arenas</span><span><b>●</b> 2–4 players</span><span><b>✦</b> Power pickups</span></div>
+    <div class="preview"><canvas id="preview" width="1840" height="820" aria-label="Animated preview of the FlipRush arena"></canvas><div class="preview-label"><span class="live-dot"></span> ARENA PREVIEW</div></div>
+    <div class="features"><span><b>↕</b> Gravity flip</span><span><b>◈</b> 3 arenas</span><span><b>●</b> 2–4 players</span><span><b>✦</b> Power pickups</span></div>
     <div class="power-guide"><div><span class="power-symbol shield">⬡</span><p><b>Shield</b><small>Blocks one tag for up to 8 seconds.</small></p></div><div><span class="power-symbol boost">ϟ</span><p><b>Speed boost</b><small>Run faster for 4 seconds.</small></p></div></div>
   </div>
   <div class="panel" id="setup">
@@ -72,7 +95,7 @@
     <div id="onlinePanel" class="panel-body" hidden>
       <label for="playerName">Your name</label><input id="playerName" maxlength="16" autocomplete="nickname" placeholder="Player name">
       <div class="switcher"><button id="createTab" aria-pressed="true">Create room</button><button id="joinTab" aria-pressed="false">Join room</button></div>
-      <div id="createPanel"><label for="roomTime">Round length</label><select id="roomTime"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select><label class="check"><input id="fillBots" type="checkbox" checked> Fill empty spots with bots</label><button class="primary" id="createRoom">Create room <span>→</span></button></div>
+      <div id="createPanel"><label for="roomTime">Round length</label><select id="roomTime"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select><button class="primary" id="createRoom">Create room <span>→</span></button></div>
       <div id="joinPanel" hidden><label for="roomCode">Room code</label><input id="roomCode" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="5-character code"><button class="primary" id="joinRoom">Join room <span>→</span></button></div>
       <p class="fine" id="roomHelp">Share a room code with friends on the same game server.</p>
     </div>
@@ -93,7 +116,7 @@
 </section>
 <section id="match" class="match" hidden>
   <div class="match-top"><div><div class="eyebrow" id="matchMode">LOCAL MATCH</div><h2 id="mapName">Neon Harbor</h2></div><div class="match-actions"><button id="fullScreen" class="secondary">Full screen</button><button id="pauseGame" class="secondary">Pause</button><button id="exitGame" class="secondary">Leave</button></div></div>
-  <div class="arena" id="arena"><canvas id="game" width="1600" height="760" aria-label="FlipRush game arena"></canvas>
+  <div class="arena" id="arena"><canvas id="game" width="1840" height="820" aria-label="FlipRush game arena"></canvas>
     <div class="match-overlay" id="matchOverlay" hidden><div class="result-card"><div class="eyebrow" id="resultLabel">ROUND COMPLETE</div><h2 id="resultTitle">Results</h2><div id="resultHighlight" class="result-highlight"></div><div id="resultList"></div><p id="rewardLine" class="reward-line"></p><button id="resultAction" class="primary">Continue</button><button id="resultHome" class="secondary result-home">⌂ Home screen</button><p id="resultNote" class="fine"></p></div></div>
   </div>
   <div class="control-bar" id="controlBar"><div class="touch-controls" id="touchControls"><div class="touch-group"><button data-control="left" aria-label="Move left">◀</button><button data-control="right" aria-label="Move right">▶</button></div><div class="touch-group"><button data-control="jump" aria-label="Jump">↑ <small>JUMP</small></button><button data-control="flip" aria-label="Flip gravity">↕ <small>FLIP</small></button></div></div>
@@ -116,7 +139,7 @@
 /* Shared simulation and catalog for FlipRush. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FlipEngine=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const W=1600,H=760,L=22,R=1578,T=90,B=734,HW=13,HH=19,STEP=1/60,SHIFT=1.65;
+  const W=1840,H=820,L=22,R=1818,T=90,B=794,HW=13,HH=19,STEP=1/60,SHIFT=1.65;
   const maps=[
     {name:'Neon Harbor',detail:'Neon docks with a high central route.',theme:'Harbor',platforms:[[85,450,230,20],[382,368,170,20],[570,480,160,20],[800,404,230,20],[108,238,185,18],[392,185,180,18],[672,250,190,18],[906,200,125,18]]},
     {name:'Prism Relay',detail:'Symmetric platforms and a central climb.',theme:'Prism',platforms:[[75,470,170,20],[320,475,155,20],[640,475,155,20],[875,470,170,20],[180,315,210,18],[470,265,180,18],[730,315,210,18],[405,145,110,16],[605,145,110,16]]},
@@ -131,6 +154,11 @@
   maps[3].platforms=[[55,490,285,20],[380,415,125,18],[550,340,125,18],[720,415,125,18],[885,490,180,20],[125,220,135,18],[405,170,115,18],[790,220,220,18]];
   maps[4].platforms=[[65,510,250,20],[365,510,170,20],[595,510,170,20],[830,510,225,20],[160,305,225,18],[465,245,200,18],[755,305,245,18],[490,145,135,16]];
   maps[5].platforms=[[65,485,140,20],[240,415,135,20],[410,345,140,20],[585,275,140,20],[760,345,140,20],[935,415,140,20],[95,195,205,18],[810,165,235,18]];
+  maps.splice(0,maps.length,
+    {name:'Frost Summit',detail:'Icy ledges beneath snowy peaks.',theme:'Snow',platforms:[[55,455,235,22],[330,360,185,20],[560,460,210,22],[810,340,235,20],[100,205,180,18],[440,160,190,18],[700,220,165,18],[930,155,135,18]]},
+    {name:'Dune Valley',detail:'Long sandstone ridges and an oasis route.',theme:'Desert',platforms:[[45,490,310,24],[385,405,155,20],[570,320,145,20],[750,405,160,20],[940,490,145,24],[125,225,180,18],[475,165,155,18],[825,230,230,18]]},
+    {name:'Emerald Wilds',detail:'Branching canopy paths above a forest floor.',theme:'Forest',platforms:[[55,370,175,22],[265,465,165,22],[470,380,190,20],[700,485,185,22],[920,360,155,20],[160,205,165,18],[400,180,145,18],[650,235,190,18],[905,155,150,18]]}
+  );
   for(const m of maps)for(const p of m.platforms){p[0]=Math.round(p[0]*W/1120);p[2]=Math.round(p[2]*W/1120);p[1]=Math.round(T+(p[1]-T)*(B-T)/(594-T));}
   const colors=['#66f2d0','#ffcb70','#b2a1ff','#ff8fb5'];
   const items=[
@@ -210,9 +238,9 @@
   function label(c,t,x,y,size,color,align='left',weight=700){c.font=weight+' '+size+'px system-ui, sans-serif';c.textAlign=align;c.fillStyle=color;c.fillText(String(t),x,y);}
   function poly(c,pts,col){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill();}
   const themes=[
-    ['#142946','#304467','#594876','#1c3153','#384d70','#70e7d4'],
-    ['#231d47','#493b6c','#815573','#342651','#554174','#bea5ff'],
-    ['#16354e','#346078','#63978e','#234358','#3d6572','#9bf2cf'],
+    ['#19364b','#58859b','#b9d5dc','#35566f','#608499','#a4e5f0'],
+    ['#4d3030','#aa6744','#e4ad71','#87513b','#b8784c','#f5ce88'],
+    ['#142f2c','#315b46','#7d9261','#234335','#40674b','#a1c783'],
     ['#183b53','#28647a','#b67583','#24475e','#426679','#ffb4a0'],
     ['#111e3e','#254c69','#4f777d','#1e3155','#36506b','#8df4de'],
     ['#3e2943','#76516b','#b48362','#50364f','#735766','#ffd48b']
@@ -242,7 +270,22 @@
     c.restore();
   }
   function backdrop(c,map,clock){c.save();c.scale(E.W/1120,E.H/620);backdropSmall(c,map,clock);c.restore();}
-  function backdropSmall(c,map,clock){const t=themes[map],alpha=c.globalAlpha,g=c.createLinearGradient(0,0,0,620);g.addColorStop(0,t[0]);g.addColorStop(.6,t[1]);g.addColorStop(1,t[2]);c.fillStyle=g;c.fillRect(0,0,1120,620);
+  function nature(c,map,clock){
+    const t=themes[map],g=c.createLinearGradient(0,0,0,620);g.addColorStop(0,t[0]);g.addColorStop(.65,t[1]);g.addColorStop(1,t[2]);c.fillStyle=g;c.fillRect(0,0,1120,620);
+    c.save();c.globalAlpha*=.85;
+    if(map===0){
+      c.fillStyle='#d1eced';c.beginPath();c.arc(865,125,36,0,Math.PI*2);c.fill();
+      for(let layer=0;layer<3;layer++){for(let i=0;i<7;i++){let x=i*205-110+layer*34,y=190+layer*63+(i*37)%65;poly(c,[[x-140,570],[x,y],[x+155,570]],['#52778d','#41647c','#34556d'][layer]);poly(c,[[x-45,y+110],[x,y],[x+49,y+105],[x+12,y+88],[x-8,y+119]],'#c1dbe1');}}
+      for(let i=0;i<90;i++){c.fillStyle='#d7eff4';c.beginPath();c.arc((i*139+clock*7)%1120,95+(i*83+clock*12)%460,1+i%2,0,Math.PI*2);c.fill();}
+    }else if(map===1){
+      c.fillStyle='#f3c987';c.beginPath();c.arc(820,155,55,0,Math.PI*2);c.fill();
+      for(let j=0;j<4;j++){c.beginPath();c.moveTo(0,320+j*62);for(let x=0;x<=1140;x+=12)c.lineTo(x,330+j*61+Math.sin(x*.007+j*1.8)*(38+j*5));c.lineTo(1120,620);c.lineTo(0,620);c.closePath();c.fillStyle=['#ce9661','#b77b4d','#a36440','#874c37'][j];c.fill();}
+      for(let i=0;i<13;i++){let x=30+i*91,y=510+(i*29)%55;line(c,x,y,x,y-28,'#665b3b',5);line(c,x,y-13,x-8,y-22,'#665b3b',3);}
+    }else{
+      for(let layer=0;layer<3;layer++){for(let i=0;i<32;i++){let x=i*39-40+layer*12,y=570-layer*4,h=65+(i*43+layer*27)%115;line(c,x,y,x,y-h,'#314335',7);poly(c,[[x-37,y-h*.25],[x,y-h],[x+37,y-h*.25]],['#527657','#385f49','#284c3a'][layer]);poly(c,[[x-25,y-h*.55],[x,y-h*1.1],[x+25,y-h*.55]],['#648767','#467454','#315b42'][layer]);}}
+    }c.restore();
+  }
+  function backdropSmall(c,map,clock){if(map<3){nature(c,map,clock);return;}const t=themes[map],alpha=c.globalAlpha,g=c.createLinearGradient(0,0,0,620);g.addColorStop(0,t[0]);g.addColorStop(.6,t[1]);g.addColorStop(1,t[2]);c.fillStyle=g;c.fillRect(0,0,1120,620);
     for(let i=0;i<85;i++){const x=(i*173+29)%1120,y=92+(i*83)%430;c.globalAlpha=alpha*(.25+(Math.sin(clock*.7+i*2)+1)*.15);c.fillStyle=i%3?'#d4e3ff':t[5];c.beginPath();c.arc(x,y,1+(i%3)*.55,0,Math.PI*2);c.fill();}c.globalAlpha=alpha;
     scenery(c,map,clock,t);
     for(let layer=0;layer<2;layer++){const base=layer?590:550;c.fillStyle=t[3+layer];
@@ -333,6 +376,7 @@
   const E=window.FlipEngine,R=window.FlipRender,$=id=>document.getElementById(id);
   const front=$('front'),lobby=$('lobby'),match=$('match'),overlay=$('matchOverlay');
   const gameCanvas=$('game'),gc=gameCanvas.getContext('2d'),pc=$('preview').getContext('2d');
+  $('arena').append($('touchControls'));
   let screen='home',tab='solo',roomTab='create',session=null,room=null,stream=null,local=null,paused=false;
   let snapshots=[],lastFrame=0,acc=0,previewAcc=0,clock=0,preview=demo(),lastEvent=-1,lastMap=-1,lastPhase='',lobbySig='',seq=0,jumpCount=0,flipCount=0;
   let sound=false,audioCtx=null,toastTimer=0,connectionTimer=0,busy=false;
@@ -387,7 +431,7 @@
   async function api(action,data={}){if(!onlineAvailable)throw Error('Rooms need the FlipRush server. See the setup guide.');const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id:session?.id})});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not complete that action.');return d;}
   async function enterRoom(action){if(busy)return;error('setupError');const name=$('playerName').value.trim()||'Player';const code=$('roomCode').value.trim().toUpperCase();if(action==='join'&&code.length!==5){error('setupError','Enter the five-character room code.');return;}
     busy=true;$(action==='create'?'createRoom':'joinRoom').disabled=true;
-    try{const d=await api(action,{name,code,seconds:Number($('roomTime').value),fill:$('fillBots').checked,startMap:profile.map,gear:profile.gear});session=d;try{localStorage.setItem('fliprush-name',name);}catch(e){}room=null;lobbySig='';seq=0;jumpCount=0;flipCount=0;connect();show('lobby');}
+    try{const d=await api(action,{name,code,seconds:Number($('roomTime').value),fill:false,startMap:profile.map,gear:profile.gear});session=d;try{localStorage.setItem('fliprush-name',name);}catch(e){}room=null;lobbySig='';seq=0;jumpCount=0;flipCount=0;connect();show('lobby');}
     catch(e){error('setupError',e.message||'Could not connect to the room server.');}finally{busy=false;$(action==='create'?'createRoom':'joinRoom').disabled=false;}}
   $('createRoom').onclick=()=>enterRoom('create');$('joinRoom').onclick=()=>enterRoom('join');
   function connect(){if(stream)stream.close();stream=new EventSource('/events?id='+encodeURIComponent(session.id));
@@ -409,15 +453,15 @@
       const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=m?m.name.charAt(0).toUpperCase():'+';if(m)avatar.style.background=E.colors[i];
       const name=document.createElement('span');name.className='slot-name';name.textContent=m?m.name:'Open slot';slot.append(avatar,name);
       if(m){const badge=document.createElement('span');badge.className='badge';badge.textContent=[m.id===room.host?'HOST':'',m.id===session?.uid?'YOU':'',!m.connected?'CONNECTING':''].filter(Boolean).join(' · ');slot.append(badge);}list.append(slot);}
-    $('lobbyTime').value=String(room.seconds);$('lobbyMap').value=String(room.startMap||0);$('lobbyFill').checked=room.fill;$('lobbyTime').disabled=!isHost();$('lobbyMap').disabled=!isHost();$('lobbyFill').disabled=!isHost();
-    $('roomStart').hidden=!isHost();$('roomStart').disabled=room.members.length<2&&!room.fill;
-    $('lobbyNote').textContent=isHost()?(room.fill?'Bots will fill any open slots.':'At least two players are needed to start.'):'Waiting for the host to start the match.';
+    $('lobbyTime').value=String(room.seconds);$('lobbyMap').value=String(room.startMap||0);$('lobbyTime').disabled=!isHost();$('lobbyMap').disabled=!isHost();
+    $('roomStart').hidden=!isHost();$('roomStart').disabled=room.members.length<2;
+    $('lobbyNote').textContent=isHost()?'Only joined players play. At least two are needed.':'Waiting for the host to start the match.';
   }
   async function roomAction(action,data={}){try{error('lobbyError');await api(action,data);}catch(e){if(screen==='lobby')error('lobbyError',e.message);else toast(e.message);}}
-  $('lobbyTime').onchange=$('lobbyFill').onchange=$('lobbyMap').onchange=()=>roomAction('settings',{seconds:Number($('lobbyTime').value),fill:$('lobbyFill').checked,startMap:Number($('lobbyMap').value)});
+  $('lobbyTime').onchange=$('lobbyMap').onchange=()=>roomAction('settings',{seconds:Number($('lobbyTime').value),fill:false,startMap:Number($('lobbyMap').value)});
   $('roomStart').onclick=()=>roomAction('start');
   $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);toast('Room code copied');}catch(e){toast('Room code: '+room.code);}};
-  async function leave(){const old=session;if(old){clearControls();try{await api('leave');}catch(e){}disconnect();}local=null;paused=false;show('home');}
+  async function leave(){if(document.fullscreenElement)try{await document.exitFullscreen();}catch(e){}match.classList.remove('expanded');const old=session;if(old){clearControls();try{await api('leave');}catch(e){}disconnect();}local=null;paused=false;show('home');}
   $('leaveLobby').onclick=leave;
   $('exitGame').onclick=()=>{if(window.confirm('Leave this match?'))leave();};
   document.querySelector('.brand').onclick=e=>{e.preventDefault();if(screen==='home')return;if(screen==='match'&&!window.confirm('Leave this match?'))return;leave();};
@@ -430,7 +474,7 @@
     if(s.map!==lastMap){lastMap=s.map;}
     if(s.phase!==lastPhase){lastPhase=s.phase;if(s.phase==='end'){reward(s);results(s);}else if(s.phase==='countdown'){recentReward=null;overlay.hidden=true;}}
   }
-  function reward(s){const slot=session?room?.members.find(m=>m.id===session.uid)?.slot:0;const me=s.players.find(p=>p.id===slot);if(!me||profile.awarded.includes(s.roundId))return;
+  function reward(s){if(s.remaining>0)return;const slot=session?room?.members.find(m=>m.id===session.uid)?.slot:0;const me=s.players.find(p=>p.id===slot);if(!me||profile.awarded.includes(s.roundId))return;
     const ranking=[...s.players].sort((a,b)=>b.score-a.score||a.id-b.id);
     const rank=ranking.findIndex(p=>p.id===me.id),stars=[10,6,4,2][rank]||2,trophy=rank===0;
     profile.stars+=stars;if(trophy)profile.trophies++;profile.awarded.push(s.roundId);profile.awarded=profile.awarded.slice(-80);recentReward={id:s.roundId,stars,trophy};saveProfile();}
@@ -445,7 +489,8 @@
   function togglePause(){if(session||screen!=='match'||!local||local.phase==='end')return;paused=!paused;clearControls();overlay.hidden=!paused;
     if(paused){$('resultLabel').textContent='LOCAL MATCH';$('resultTitle').textContent='Paused';$('resultHome').hidden=true;$('resultHighlight').hidden=true;$('rewardLine').hidden=true;$('resultList').replaceChildren();$('resultAction').hidden=false;$('resultAction').textContent='Resume';$('resultNote').textContent='Your round is waiting.';}}
   $('pauseGame').onclick=togglePause;
-  $('fullScreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(match.requestFullscreen)await match.requestFullscreen();else toast('Rotate your phone for a wider view.');}catch(e){toast('Rotate your phone for a wider view.');}};
+  $('fullScreen').onclick=async()=>{if(match.classList.contains('expanded')){if(document.fullscreenElement)await document.exitFullscreen();match.classList.remove('expanded');return;}match.classList.add('expanded');try{if(match.requestFullscreen)await match.requestFullscreen();}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)match.classList.remove('expanded');});
   function active(action){return held.has(action)||[...pointers.values()].includes(action);}
   function direction(){return Number(active('right'))-Number(active('left'));}
   let localJump=false,localFlip=false;

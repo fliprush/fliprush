@@ -4,6 +4,7 @@
   const E=window.FlipEngine,R=window.FlipRender,$=id=>document.getElementById(id);
   const front=$('front'),lobby=$('lobby'),match=$('match'),overlay=$('matchOverlay');
   const gameCanvas=$('game'),gc=gameCanvas.getContext('2d'),pc=$('preview').getContext('2d');
+  $('arena').append($('touchControls'));
   let screen='home',tab='solo',roomTab='create',session=null,room=null,stream=null,local=null,paused=false;
   let snapshots=[],lastFrame=0,acc=0,previewAcc=0,clock=0,preview=demo(),lastEvent=-1,lastMap=-1,lastPhase='',lobbySig='',seq=0,jumpCount=0,flipCount=0;
   let sound=false,audioCtx=null,toastTimer=0,connectionTimer=0,busy=false;
@@ -58,7 +59,7 @@
   async function api(action,data={}){if(!onlineAvailable)throw Error('Rooms need the FlipRush server. See the setup guide.');const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id:session?.id})});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not complete that action.');return d;}
   async function enterRoom(action){if(busy)return;error('setupError');const name=$('playerName').value.trim()||'Player';const code=$('roomCode').value.trim().toUpperCase();if(action==='join'&&code.length!==5){error('setupError','Enter the five-character room code.');return;}
     busy=true;$(action==='create'?'createRoom':'joinRoom').disabled=true;
-    try{const d=await api(action,{name,code,seconds:Number($('roomTime').value),fill:$('fillBots').checked,startMap:profile.map,gear:profile.gear});session=d;try{localStorage.setItem('fliprush-name',name);}catch(e){}room=null;lobbySig='';seq=0;jumpCount=0;flipCount=0;connect();show('lobby');}
+    try{const d=await api(action,{name,code,seconds:Number($('roomTime').value),fill:false,startMap:profile.map,gear:profile.gear});session=d;try{localStorage.setItem('fliprush-name',name);}catch(e){}room=null;lobbySig='';seq=0;jumpCount=0;flipCount=0;connect();show('lobby');}
     catch(e){error('setupError',e.message||'Could not connect to the room server.');}finally{busy=false;$(action==='create'?'createRoom':'joinRoom').disabled=false;}}
   $('createRoom').onclick=()=>enterRoom('create');$('joinRoom').onclick=()=>enterRoom('join');
   function connect(){if(stream)stream.close();stream=new EventSource('/events?id='+encodeURIComponent(session.id));
@@ -80,15 +81,15 @@
       const avatar=document.createElement('span');avatar.className='avatar';avatar.textContent=m?m.name.charAt(0).toUpperCase():'+';if(m)avatar.style.background=E.colors[i];
       const name=document.createElement('span');name.className='slot-name';name.textContent=m?m.name:'Open slot';slot.append(avatar,name);
       if(m){const badge=document.createElement('span');badge.className='badge';badge.textContent=[m.id===room.host?'HOST':'',m.id===session?.uid?'YOU':'',!m.connected?'CONNECTING':''].filter(Boolean).join(' · ');slot.append(badge);}list.append(slot);}
-    $('lobbyTime').value=String(room.seconds);$('lobbyMap').value=String(room.startMap||0);$('lobbyFill').checked=room.fill;$('lobbyTime').disabled=!isHost();$('lobbyMap').disabled=!isHost();$('lobbyFill').disabled=!isHost();
-    $('roomStart').hidden=!isHost();$('roomStart').disabled=room.members.length<2&&!room.fill;
-    $('lobbyNote').textContent=isHost()?(room.fill?'Bots will fill any open slots.':'At least two players are needed to start.'):'Waiting for the host to start the match.';
+    $('lobbyTime').value=String(room.seconds);$('lobbyMap').value=String(room.startMap||0);$('lobbyTime').disabled=!isHost();$('lobbyMap').disabled=!isHost();
+    $('roomStart').hidden=!isHost();$('roomStart').disabled=room.members.length<2;
+    $('lobbyNote').textContent=isHost()?'Only joined players play. At least two are needed.':'Waiting for the host to start the match.';
   }
   async function roomAction(action,data={}){try{error('lobbyError');await api(action,data);}catch(e){if(screen==='lobby')error('lobbyError',e.message);else toast(e.message);}}
-  $('lobbyTime').onchange=$('lobbyFill').onchange=$('lobbyMap').onchange=()=>roomAction('settings',{seconds:Number($('lobbyTime').value),fill:$('lobbyFill').checked,startMap:Number($('lobbyMap').value)});
+  $('lobbyTime').onchange=$('lobbyMap').onchange=()=>roomAction('settings',{seconds:Number($('lobbyTime').value),fill:false,startMap:Number($('lobbyMap').value)});
   $('roomStart').onclick=()=>roomAction('start');
   $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText(room.code);toast('Room code copied');}catch(e){toast('Room code: '+room.code);}};
-  async function leave(){const old=session;if(old){clearControls();try{await api('leave');}catch(e){}disconnect();}local=null;paused=false;show('home');}
+  async function leave(){if(document.fullscreenElement)try{await document.exitFullscreen();}catch(e){}match.classList.remove('expanded');const old=session;if(old){clearControls();try{await api('leave');}catch(e){}disconnect();}local=null;paused=false;show('home');}
   $('leaveLobby').onclick=leave;
   $('exitGame').onclick=()=>{if(window.confirm('Leave this match?'))leave();};
   document.querySelector('.brand').onclick=e=>{e.preventDefault();if(screen==='home')return;if(screen==='match'&&!window.confirm('Leave this match?'))return;leave();};
@@ -101,7 +102,7 @@
     if(s.map!==lastMap){lastMap=s.map;}
     if(s.phase!==lastPhase){lastPhase=s.phase;if(s.phase==='end'){reward(s);results(s);}else if(s.phase==='countdown'){recentReward=null;overlay.hidden=true;}}
   }
-  function reward(s){const slot=session?room?.members.find(m=>m.id===session.uid)?.slot:0;const me=s.players.find(p=>p.id===slot);if(!me||profile.awarded.includes(s.roundId))return;
+  function reward(s){if(s.remaining>0)return;const slot=session?room?.members.find(m=>m.id===session.uid)?.slot:0;const me=s.players.find(p=>p.id===slot);if(!me||profile.awarded.includes(s.roundId))return;
     const ranking=[...s.players].sort((a,b)=>b.score-a.score||a.id-b.id);
     const rank=ranking.findIndex(p=>p.id===me.id),stars=[10,6,4,2][rank]||2,trophy=rank===0;
     profile.stars+=stars;if(trophy)profile.trophies++;profile.awarded.push(s.roundId);profile.awarded=profile.awarded.slice(-80);recentReward={id:s.roundId,stars,trophy};saveProfile();}
@@ -116,7 +117,8 @@
   function togglePause(){if(session||screen!=='match'||!local||local.phase==='end')return;paused=!paused;clearControls();overlay.hidden=!paused;
     if(paused){$('resultLabel').textContent='LOCAL MATCH';$('resultTitle').textContent='Paused';$('resultHome').hidden=true;$('resultHighlight').hidden=true;$('rewardLine').hidden=true;$('resultList').replaceChildren();$('resultAction').hidden=false;$('resultAction').textContent='Resume';$('resultNote').textContent='Your round is waiting.';}}
   $('pauseGame').onclick=togglePause;
-  $('fullScreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(match.requestFullscreen)await match.requestFullscreen();else toast('Rotate your phone for a wider view.');}catch(e){toast('Rotate your phone for a wider view.');}};
+  $('fullScreen').onclick=async()=>{if(match.classList.contains('expanded')){if(document.fullscreenElement)await document.exitFullscreen();match.classList.remove('expanded');return;}match.classList.add('expanded');try{if(match.requestFullscreen)await match.requestFullscreen();}catch(e){}};
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)match.classList.remove('expanded');});
   function active(action){return held.has(action)||[...pointers.values()].includes(action);}
   function direction(){return Number(active('right'))-Number(active('left'));}
   let localJump=false,localFlip=false;

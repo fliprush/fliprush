@@ -1,0 +1,13 @@
+{
+  "name": "fliprush-gravity-tag",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Mobile-friendly four-player gravity tag arcade game",
+  "scripts": {
+    "start": "node server.js",
+    "build:offline": "node build-offline.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
